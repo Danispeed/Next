@@ -38,7 +38,7 @@ final class AppModel {
             try service.complete(item.id)
             errorMessage = nil
         } catch {
-            errorMessage = "Kunne ikke fullføre: \(error.localizedDescription)"
+            errorMessage = "Couldn't complete: \(error.localizedDescription)"
         }
     }
 

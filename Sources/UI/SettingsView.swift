@@ -10,45 +10,45 @@ struct SettingsView: View {
         @Bindable var settings = model.settings
 
         Form {
-            Section("Lister") {
+            Section("Lists") {
                 listRows
             }
 
-            Section("Kø") {
-                Toggle("Ta med påminnelser uten forfallsdato", isOn: $settings.includeUndated)
+            Section("Queue") {
+                Toggle("Include reminders without a due date", isOn: $settings.includeUndated)
             }
 
             Section {
-                LabeledContent("Svart skjerm etter") {
+                LabeledContent("Blank screen after") {
                     HStack(spacing: 6) {
-                        TextField("Sekunder", value: $settings.blankTimeout, format: .number)
+                        TextField("Seconds", value: $settings.blankTimeout, format: .number)
                             .labelsHidden()
                             .multilineTextAlignment(.trailing)
                             .frame(width: 56)
-                        Stepper("Sekunder", value: $settings.blankTimeout, in: 0...3600, step: 5)
+                        Stepper("Seconds", value: $settings.blankTimeout, in: 0...3600, step: 5)
                             .labelsHidden()
-                        Text("sekunder")
+                        Text("seconds")
                     }
                 }
             } header: {
-                Text("Skjerm")
+                Text("Display")
             } footer: {
-                Text("0 slår av svart skjerm.")
+                Text("0 turns blanking off.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Section("Oppstart") {
-                Toggle("Start ved innlogging", isOn: $launchAtLogin)
+            Section("Startup") {
+                Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         updateLoginItem(enabled)
                     }
                 if loginNeedsApproval {
                     HStack {
-                        Text("Må godkjennes i Systeminnstillinger.")
+                        Text("Needs approval in System Settings.")
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Button("Åpne") { LoginItem.openSystemSettings() }
+                        Button("Open") { LoginItem.openSystemSettings() }
                     }
                 }
                 if let loginError {
@@ -70,10 +70,10 @@ struct SettingsView: View {
     private var listRows: some View {
         let service = model.service
         if service.access != .granted {
-            Text("Next har ikke tilgang til Påminnelser.")
+            Text("Next can't access Reminders.")
                 .foregroundStyle(.secondary)
         } else if service.lists.isEmpty {
-            Text("Fant ingen lister.")
+            Text("No lists found.")
                 .foregroundStyle(.secondary)
         } else {
             let allIDs = service.lists.map(\.id)
@@ -98,7 +98,7 @@ struct SettingsView: View {
             try LoginItem.setEnabled(enabled)
             loginError = nil
         } catch {
-            loginError = "Kunne ikke endre oppstart: \(error.localizedDescription)"
+            loginError = "Couldn't change launch at login: \(error.localizedDescription)"
             launchAtLogin = LoginItem.isEnabled
         }
         loginNeedsApproval = LoginItem.needsApproval

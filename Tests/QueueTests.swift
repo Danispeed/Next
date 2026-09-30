@@ -198,23 +198,27 @@ struct DueTextTests {
     }
 
     @Test func timedToday() {
-        #expect(text(item("a", due: date(2026, 9, 30, 9, 5))) == "i dag kl. 09:05")
+        #expect(text(item("a", due: date(2026, 9, 30, 9, 5))) == "Today at 09:05")
     }
 
     @Test func timedYesterday() {
-        #expect(text(item("a", due: date(2026, 9, 29, 18, 0))) == "i går kl. 18:00")
+        #expect(text(item("a", due: date(2026, 9, 29, 18, 0))) == "Yesterday at 18:00")
     }
 
     @Test func allDayToday() {
-        #expect(text(item("a", due: date(2026, 9, 30), allDay: true)) == "i dag")
+        #expect(text(item("a", due: date(2026, 9, 30), allDay: true)) == "Today")
     }
 
     @Test func allDayOlderThisYear() {
-        #expect(text(item("a", due: date(2026, 9, 3), allDay: true)) == "3. sep.")
+        #expect(text(item("a", due: date(2026, 9, 3), allDay: true)) == "Sep 3")
+    }
+
+    @Test func timedOlderThisYear() {
+        #expect(text(item("a", due: date(2026, 9, 3, 14, 0))) == "Sep 3 at 14:00")
     }
 
     @Test func olderThanThisYearIncludesYear() {
-        #expect(text(item("a", due: date(2025, 12, 24), allDay: true)) == "24. des. 2025")
+        #expect(text(item("a", due: date(2025, 12, 24), allDay: true)) == "Dec 24, 2025")
     }
 
     @Test func undatedHasNoText() {

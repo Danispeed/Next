@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>nb</string>
+	<string>en</string>
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>nb</string>
+		<string>en</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
@@ -31,6 +31,6 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Next viser påminnelsene dine én om gangen og markerer dem som fullført.</string>
+	<string>Next shows your reminders one at a time and marks them as completed.</string>
 </dict>
 </plist>

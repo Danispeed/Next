@@ -36,9 +36,9 @@ struct MainView: View {
             if let item = model.service.current {
                 TaskView(item: item, size: size)
             } else if model.settings.selectedListIDs?.isEmpty == true {
-                MessageView(title: "Ingen lister valgt", detail: "Velg lister i Innstillinger.", size: size)
+                MessageView(title: "No lists selected", detail: "Choose lists in Settings.", size: size)
             } else {
-                MessageView(title: "Alt er gjort", detail: nil, size: size)
+                MessageView(title: "All done", detail: nil, size: size)
             }
         }
     }
@@ -59,7 +59,7 @@ private struct TaskView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 40)
 
-            Text(item.title.isEmpty ? "Uten tittel" : item.title)
+            Text(item.title.isEmpty ? "Untitled" : item.title)
                 .font(.system(size: fontSize))
                 .foregroundStyle(Palette.title)
                 .multilineTextAlignment(.center)
@@ -78,8 +78,8 @@ private struct TaskView: View {
             Spacer(minLength: 40)
 
             HStack(spacing: 48) {
-                ActionButton(title: "Fullfør", action: model.completeCurrent)
-                ActionButton(title: "Hopp over", action: model.skipCurrent)
+                ActionButton(title: "Complete", action: model.completeCurrent)
+                ActionButton(title: "Skip", action: model.skipCurrent)
             }
 
             if let error = model.errorMessage {
@@ -138,14 +138,14 @@ private struct MessageView: View {
 private struct AccessDeniedView: View {
     var body: some View {
         VStack(spacing: 16) {
-            Text("Next har ikke tilgang til Påminnelser")
+            Text("Next can't access Reminders")
                 .font(.system(size: 26, weight: .light))
                 .foregroundStyle(Palette.title)
-            Text("Slå på Next under Systeminnstillinger → Personvern og sikkerhet → Påminnelser, og start Next på nytt.")
+            Text("Turn on Next in System Settings → Privacy & Security → Reminders, then restart Next.")
                 .font(.system(size: 14))
                 .foregroundStyle(Palette.secondary)
                 .frame(maxWidth: 440)
-            Button("Åpne Systeminnstillinger") {
+            Button("Open System Settings") {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders") {
                     NSWorkspace.shared.open(url)
                 }

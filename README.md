@@ -2,22 +2,22 @@
 
 A small macOS app that shows one Apple Reminders task at a time. It reads and writes the same data as the Reminders app on iPhone and Mac through EventKit, so completing a task in Next ticks it off everywhere.
 
-I built it for an always-on OLED monitor. The background is pure black, the text is dim grey, and the screen fades to black when nobody is using it. The interface is in Norwegian Bokmål.
+I built it for an always-on OLED monitor. The background is pure black, the text is dim grey, and the screen fades to black when nobody is using it.
 
 ## What it does
 
 - Shows the reminder that has been due the longest. The title is large and centred, the due time sits underneath.
-- Fullfør marks the reminder completed in Reminders.
-- Hopp over moves it to the back of the queue, where it stays until you complete it. The reminder itself is not changed.
-- When nothing is due, the window says "Alt er gjort".
+- Complete marks the reminder completed in Reminders.
+- Skip moves it to the back of the queue, where it stays until you complete it. The reminder itself is not changed.
+- When nothing is due, the window says "All done".
 - Edits from your phone show up within seconds. Next also re-checks the queue every minute, so a reminder appears the minute its due time passes.
 - Lives in the menu bar. Closing the window keeps it running, and the Dock icon only shows while the window is open.
 - Supports native full screen. After 30 seconds without input the screen fades to black and the cursor hides. Moving the mouse over the window or pressing a key brings the task back.
 
 | Key | Action |
 | --- | --- |
-| Space or Return | Fullfør |
-| S or → | Hopp over |
+| Space or Return | Complete |
+| S or → | Skip |
 | Ctrl-Cmd-F | Full screen |
 
 The key or click that wakes a black screen does nothing else, so a stray Space never completes a task you could not see. Holding a key down does not repeat the action.
@@ -92,7 +92,7 @@ The app runs without App Sandbox and without Hardened Runtime, so EventKit only 
 | --- | --- |
 | `Sources/Core/ReminderService.swift` | Every EventKit call. Exposes `queue`, `complete(_:)` and `skip(_:)`. |
 | `Sources/Core/Queue.swift` | Due-now filter, sort order and skip list. Pure Swift, unit tested. |
-| `Sources/Core/DueText.swift` | Norwegian due text such as "i dag kl. 09:05". |
+| `Sources/Core/DueText.swift` | Due text such as "Today at 09:05". |
 | `Sources/App/` | App entry point, menu bar item, settings storage, launch at login. |
 | `Sources/UI/` | Main window, idle blanking, settings window. |
 | `Config/` | `Info.plist` and entitlements. |

@@ -4,7 +4,7 @@ options:
   bundleIdPrefix: no.dathiaso
   deploymentTarget:
     macOS: "26.0"
-  developmentLanguage: nb
+  developmentLanguage: en
   createIntermediateGroups: true
 
 settings:

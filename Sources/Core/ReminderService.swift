@@ -34,7 +34,7 @@ final class ReminderService {
 
         var errorDescription: String? {
             switch self {
-            case .notFound: "Fant ikke påminnelsen. Den kan være slettet."
+            case .notFound: "Reminder not found. It may have been deleted."
             }
         }
     }

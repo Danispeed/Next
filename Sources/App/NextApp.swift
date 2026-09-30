@@ -24,14 +24,14 @@ private struct MenuBarContent: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Button("Åpne Next", action: openMainWindow)
-        Button("Innstillinger …") {
+        Button("Open Next", action: openMainWindow)
+        Button("Settings…") {
             NSApp.activate()
             openSettings()
         }
         .keyboardShortcut(",")
         Divider()
-        Button("Avslutt Next") {
+        Button("Quit Next") {
             NSApp.terminate(nil)
         }
         .keyboardShortcut("q")
