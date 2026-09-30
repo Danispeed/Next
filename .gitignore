@@ -1,0 +1,5 @@
+build/
+Next.xcodeproj/
+.DS_Store
+*.xcuserstate
+xcuserdata/
