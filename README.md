@@ -1,44 +1,14 @@
 # Next
 
-A small macOS app that shows one Apple Reminders task at a time. It reads and writes the same data as the Reminders app on iPhone and Mac through EventKit, so completing a task in Next ticks it off everywhere.
+One Apple Reminders task at a time, on a small device that only does that.
 
-I built it for an always-on OLED monitor. The background is pure black, the text is dim grey, and the screen fades to black when nobody is using it.
+The goal is a tiny ESP32 device on my desk, connected to my Mac over USB serial. It shows the next task, and I complete or skip it from there. The Mac app is the bridge. It reads and writes reminders through EventKit, so completing a task completes it on my iPhone and in the Reminders app too.
 
-## What it does
+The device isn't built yet. Until then the Mac window does the same job.
 
-- Shows the reminder that has been due the longest. The title is large and centred, the due time sits underneath.
-- Complete marks the reminder completed in Reminders.
-- Skip moves it to the back of the queue, where it stays until you complete it. The reminder itself is not changed.
-- When nothing is due, the window says "All done".
-- Edits from your phone show up within seconds. Next also re-checks the queue every minute, so a reminder appears the minute its due time passes.
-- Lives in the menu bar. Closing the window keeps it running, and the Dock icon only shows while the window is open.
-- Supports native full screen. After 30 seconds without input the screen fades to black and the cursor hides. Moving the mouse over the window or pressing a key brings the task back.
+## Install
 
-| Key | Action |
-| --- | --- |
-| Space or Return | Complete |
-| S or → | Skip |
-| Ctrl-Cmd-F | Full screen |
-
-The key or click that wakes a black screen does nothing else, so a stray Space never completes a task you could not see. Holding a key down does not repeat the action.
-
-Settings let you pick which lists to include, include reminders without a due date, change the blank timeout (0 turns it off) and start Next at login.
-
-## What counts as due
-
-A reminder is in the queue when it is incomplete, belongs to one of the chosen lists, and either its due time has passed or it is an all-day reminder due today or earlier. Reminders without a due date stay out unless you turn them on in settings. They then go last.
-
-The queue is sorted by due date, oldest first, then by creation date. Skipped reminders come after everything else, in the order you skipped them. Next remembers skips across restarts and forgets a skip when the reminder is completed or deleted.
-
-Next does not follow the manual drag order from the Reminders app. EventKit has no API for it, and `EKReminder` has no order property.
-
-## Requirements
-
-- macOS 26 or later
-- Xcode 26 or later
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen), `brew install xcodegen`
-
-## Build and install
+Requires macOS 26, Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```bash
 git clone https://github.com/Danispeed/Next.git
@@ -46,56 +16,77 @@ cd Next
 scripts/install.sh
 ```
 
-The script generates the Xcode project from `project.yml`, makes a Release build, signs it, copies it to `/Applications` and launches it. On first launch macOS asks for access to Reminders.
+The script generates the Xcode project from `project.yml`, builds a signed Release copy into `/Applications` and launches it. macOS asks for Reminders access on first launch.
 
-```bash
-scripts/install.sh --build-only   # build and sign into build/Next.app, nothing else
-scripts/test.sh                   # queue logic tests, never touch Reminders
-```
+If you fork the project, change the bundle identifier `no.dathiaso.Next` in `project.yml` and `scripts/install.sh`.
 
-The bundle identifier is `no.dathiaso.Next`. If you fork the project, change it in `project.yml` and `scripts/install.sh`.
+## Usage
 
-## Signing and Reminders access
+The window shows the reminder that has been due longest, with its due time underneath. When nothing is due it says "All done".
 
-macOS stores Reminders access per code signature. An ad hoc signature changes with every build, and macOS would ask again after each rebuild. `scripts/install.sh` signs with the same identity every time:
+| Key | Action |
+| --- | --- |
+| Space, Return | Complete |
+| S, → | Skip |
+| Ctrl-Cmd-F | Full screen |
 
-1. Your Apple Development certificate, if the keychain has one. Signing in to Xcode with an Apple ID creates it.
-2. Otherwise a self-signed certificate named "Next Local Signing". The script creates it on first run in its own keychain file, `~/Library/Keychains/next-signing.keychain-db`, and leaves your login keychain and trust settings alone. Set `NEXT_SELF_SIGNED=1` to use this path even when you have an Apple Development certificate.
+Skip sends the reminder to the back of the queue without changing it in Reminders. After 30 seconds without input the window goes black and hides the cursor. When the screen is blank, the first key or click only wakes it, so a stray Space can't complete a task you couldn't see. Held keys don't repeat.
 
-Switching between the two changes the signature, so macOS asks once more.
+Next lives in the menu bar. Closing the window keeps it running, and the Dock icon shows only while the window is open.
 
-The app runs without App Sandbox and without Hardened Runtime, so EventKit only needs `NSRemindersFullAccessUsageDescription` in `Info.plist`. `Config/Next.entitlements` still includes `com.apple.security.personal-information.calendars`, which covers reminders too. Turn on the sandbox or Hardened Runtime without that key and macOS drops the access request without ever showing a prompt.
+Settings has the lists to include, whether to include reminders with no due date, the blank timeout (0 turns blanking off) and launch at login.
 
-## When Reminders access fails
+## Queue rules
 
-1. Run the copy in `/Applications`, not the one in `build/`.
-2. Check that the usage string made it into the app.
+A reminder is due when it's incomplete, in a chosen list, and past its due time. All-day reminders count from the start of their day. Reminders with no due date are left out unless you turn them on, and then they go last.
+
+Order is oldest due date first, then oldest creation date. Skipped reminders go after everything else, in the order you skipped them. Skips survive restarts and are dropped when the reminder is completed or deleted.
+
+Next picks up changes from other devices within seconds and re-checks the queue at the top of every minute.
+
+Next can't follow the drag order you set in the Reminders app. `EKReminder` has no order property and EventKit has no API for it.
+
+## Troubleshooting Reminders access
+
+macOS ties Reminders access to the code signature. An ad hoc signature changes on every build, which would mean a new prompt after each rebuild, so `install.sh` signs with a fixed identity. It uses your Apple Development certificate if the keychain has one (signing in to Xcode creates it). Otherwise it creates a self-signed "Next Local Signing" certificate in its own keychain, `~/Library/Keychains/next-signing.keychain-db`, and doesn't touch your login keychain. Set `NEXT_SELF_SIGNED=1` to force the self-signed path. Switching between the two changes the signature, and macOS asks once more.
+
+The app runs without App Sandbox or Hardened Runtime, so EventKit only needs `NSRemindersFullAccessUsageDescription` in `Info.plist`. If you turn either one on, keep `com.apple.security.personal-information.calendars` in `Config/Next.entitlements`. Without it macOS drops the request and never shows a prompt.
+
+If the prompt never shows or access is denied, work through these in order:
+
+1. Launch the copy in `/Applications`, not `build/Next.app`.
+2. Check that the usage string is in the bundle:
    ```bash
    plutil -p /Applications/Next.app/Contents/Info.plist | grep Reminders
    ```
-3. Check the signature. The designated requirement should name a certificate, not a `cdhash`.
+3. Check the signature. The designated requirement should name a certificate, not a `cdhash`:
    ```bash
    codesign --verify --strict /Applications/Next.app && codesign -d -r- /Applications/Next.app
    ```
-4. Open System Settings, Privacy & Security, Reminders. If Next is listed and switched off, switch it on and restart Next. If Next is missing, the prompt never appeared. Reset and launch again.
+4. In System Settings › Privacy & Security › Reminders, switch Next on and restart it. If Next isn't listed, reset and launch again:
    ```bash
    tccutil reset Reminders no.dathiaso.Next
    ```
-5. Watch the log while Next starts. Next logs the authorization status and the answer to the request. Use the full path, because `log` is a zsh builtin.
+5. Watch the log while Next starts. It logs the authorization status and the answer to the request. Call `log` by full path, since zsh has a builtin with the same name:
    ```bash
    /usr/bin/log stream --predicate 'subsystem == "no.dathiaso.Next"' --info
    ```
 
-## Project layout
+## Development
+
+```bash
+scripts/install.sh --build-only   # build and sign into build/Next.app
+scripts/test.sh                   # queue tests, no Reminders access needed
+```
 
 | Path | Contents |
 | --- | --- |
-| `Sources/Core/ReminderService.swift` | Every EventKit call. Exposes `queue`, `complete(_:)` and `skip(_:)`. |
-| `Sources/Core/Queue.swift` | Due-now filter, sort order and skip list. Pure Swift, unit tested. |
-| `Sources/Core/DueText.swift` | Due text such as "Today at 09:05". |
-| `Sources/App/` | App entry point, menu bar item, settings storage, launch at login. |
+| `Sources/Core/ReminderService.swift` | All EventKit calls. Exposes `queue`, `complete(_:)` and `skip(_:)`. |
+| `Sources/Core/Queue.swift` | Due filter, sort order and skip list. Pure Swift, unit tested. |
+| `Sources/Core/DueText.swift` | Formats due text such as "Today at 09:05". |
+| `Sources/App/` | Entry point, menu bar item, settings, launch at login. |
 | `Sources/UI/` | Main window, idle blanking, settings window. |
 | `Config/` | `Info.plist` and entitlements. |
 | `project.yml` | XcodeGen spec. `Next.xcodeproj` is generated and not checked in. |
 
-`ReminderService` keeps its interface to those three members so a planned ESP32 device, talking to the Mac over USB serial, can drive the same queue as the window.
+Keep `ReminderService` to those three members. The USB serial link to the ESP32 will drive the queue through the same calls as the window.
